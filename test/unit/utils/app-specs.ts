@@ -51,6 +51,13 @@ describe('utils/app', function () {
       assert.strictEqual(resolved, apksPath);
     });
 
+    it('resolves a wildcard after literal braces in the filename', async function () {
+      const apkPath = path.join(tmpDir, 'app-{nightly}-7.apk');
+      await fs.writeFile(apkPath, 'fake-apk');
+
+      assert.strictEqual(await resolveAppPath(path.join(tmpDir, 'app-{nightly}-*.apk')), apkPath);
+    });
+
     it('resolves character-class glob patterns like app-[0-9].apk', async function () {
       const apkPath = path.join(tmpDir, 'app-7.apk');
       await fs.writeFile(apkPath, 'fake-apk');
@@ -79,6 +86,7 @@ describe('utils/app', function () {
         path.join(tmpDir, '*', 'app.apk'),
         path.join(tmpDir, 'builds*', 'app.apk'),
         path.join(tmpDir, 'builds?', 'app.apk'),
+        path.join(tmpDir, '{project}', 'builds*', 'app.apk'),
         '/ci/builds*/app.apk',
       ]) {
         await assert.rejects(

@@ -224,10 +224,12 @@ export async function resolveAppPath(appPath: string, log?: AppiumLogger): Promi
   }
 
   const matcherOptions = getMatcherOptions();
+  // Otherwise a literal brace pair like {nightly} stops the scan before a later wildcard.
+  const scanOptions = {...matcherOptions, scanToEnd: true};
   const dir = path.dirname(appPath);
   const filePattern = path.basename(appPath);
 
-  const dirScan = picomatch.scan(toScanInput(dir), matcherOptions);
+  const dirScan = picomatch.scan(toScanInput(dir), scanOptions);
   if (dirScan.isGlob && DIRECTORY_WILDCARD_PATTERN.test(dirScan.glob) && !(await fs.exists(dir))) {
     throw new Error(`Wildcard patterns are only supported in the filename, not in directory segments: '${appPath}'`);
   }
@@ -239,7 +241,7 @@ export async function resolveAppPath(appPath: string, log?: AppiumLogger): Promi
   }
 
   const normalizedFilePattern = escapeLiteralGrouping(filePattern);
-  if (!picomatch.scan(normalizedFilePattern, matcherOptions).isGlob) {
+  if (!picomatch.scan(normalizedFilePattern, scanOptions).isGlob) {
     return appPath;
   }
 
